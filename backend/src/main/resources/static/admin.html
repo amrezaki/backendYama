@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Yama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f3f4f6;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        
+        .header h1 {
+            color: #7c3aed;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '👆';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 12px;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            border-color: #7c3aed;
+        }
+        
+        .stat-card:active {
+            transform: translateY(0);
+        }
+        
+        .stat-card.clicked {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+        
+        .stat-card.clicked::before {
+            content: '✅';
+            opacity: 1;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #7c3aed;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 16px 24px;
+            background: #f9fafb;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: #f3f4f6;
+            color: #7c3aed;
+        }
+        
+        .tab.active {
+            background: #fff;
+            color: #7c3aed;
+            border-bottom-color: #7c3aed;
+        }
+        
+        .tab-content {
+            display: none;
+            background: #fff;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .add-btn {
+            background: #10b981;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .add-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        
+        .add-btn:active {
+            transform: translateY(0);
+        }
+        
+        .data-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .data-card {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .data-info {
+            flex: 1;
+        }
+        
+        .data-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .data-details {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+        
+        .product-price {
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .product-stock {
+            font-weight: bold;
+            color: #dc2626;
+        }
+        
+        .order-amount {
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .order-quantity {
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        
+        .data-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #6d28d9;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .loading, .error {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .error {
+            color: #dc2626;
+        }
+        
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        
+        #message {
+            margin-bottom: 16px;
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            border-color: #7c3aed;
+            background: #f9fafb;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .file-upload-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .file-upload-label strong {
+            color: #7c3aed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Administration Yama</h1>
+            <p>Gestion complète des produits, commandes et utilisateurs de la base de données</p>
+            <p style="color: #7c3aed; font-size: 14px; margin-top: 8px;">💡 <strong>Astuce :</strong> Cliquez sur les cartes de statistiques pour accéder directement aux sections correspondantes !</p>
+        </div>
+        
+        <div id="message"></div>
+        
+        <div class="stats-grid">
+            <div class="stat-card" onclick="handleStatCardClick('products')">
+                <div class="stat-number" id="totalProducts">-</div>
+                <div class="stat-label">Total Produits</div>
+            </div>
+            <div class="stat-card" onclick="handleStatCardClick('orders')">
+                <div class="stat-number" id="totalOrders">-</div>
+                <div class="stat-label">Total Commandes</div>
+            </div>
+            <div class="stat-card" onclick="handleStatCardClick('users')">
+                <div class="stat-number" id="totalUsers">-</div>
+                <div class="stat-label">Total Utilisateurs</div>
+            </div>
+            <div class="stat-card" onclick="handleStatCardClick('revenue')">
+                <div class="stat-number" id="totalRevenue">-</div>
+                <div class="stat-label">Revenus (FCFA)</div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('products')">📦 Produits</div>
+            <div class="tab" onclick="showTab('orders')">📋 Commandes</div>
+            <div class="tab" onclick="showTab('users')">👥 Utilisateurs</div>
+        </div>
+        
+        <!-- Tab Produits -->
+        <div id="products-tab" class="tab-content active">
+            <div class="section-header">
+                <h2 class="section-title">📦 Gestion des Produits</h2>
+                <button class="add-btn" onclick="showAddProductModal()">+ Ajouter un produit</button>
+            </div>
+            <div class="data-list" id="productList">
+                <div class="loading">Chargement des produits depuis XAMPP...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Commandes -->
+        <div id="orders-tab" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">📋 Gestion des Commandes</h2>
+            </div>
+            <div class="data-list" id="orderList">
+                <div class="loading">Chargement des commandes depuis XAMPP...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Utilisateurs -->
+        <div id="users-tab" class="tab-content">
+            <div class="section-header">
+                <h2 class="section-title">👥 Gestion des Utilisateurs</h2>
+            </div>
+            <div class="data-list" id="userList">
+                <div class="loading">Chargement des utilisateurs depuis XAMPP...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ajout Produit -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color: #7c3aed; margin: 0;">➕ Ajouter un nouveau produit</h2>
+                <span class="close" onclick="closeProductModal()">&times;</span>
+            </div>
+            <form id="productForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Nom du produit *</label>
+                        <input type="text" id="productName" name="name" required placeholder="Nom du produit">
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Catégorie</label>
+                        <input type="text" id="productCategory" name="category" placeholder="Catégorie">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" name="description" rows="3" placeholder="Description du produit"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productPrice">Prix (FCFA) *</label>
+                        <input type="number" id="productPrice" name="price" min="0" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Stock *</label>
+                        <input type="number" id="productStock" name="stockQuantity" min="0" required placeholder="0">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productMinQuantity">Quantité minimale</label>
+                        <input type="number" id="productMinQuantity" name="minQuantity" min="1" value="1" placeholder="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="productActive">Statut</label>
+                        <select id="productActive" name="active">
+                            <option value="1">Actif</option>
+                            <option value="0">Inactif</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Image du produit</label>
+                    <div class="file-upload" onclick="document.getElementById('productImage').click()">
+                        <input type="file" id="productImage" name="image" accept="image/*" onchange="handleImageUpload(this)">
+                        <div class="file-upload-label">
+                            <strong>Cliquez pour sélectionner une image</strong><br>
+                            ou glissez-déposez votre fichier ici<br>
+                            <small>Formats acceptés: JPG, PNG, GIF (Max: 5MB)</small>
+                        </div>
+                    </div>
+                    <div id="imagePreview" style="margin-top: 10px; display: none;">
+                        <img id="previewImg" style="max-width: 200px; max-height: 200px; border-radius: 6px;">
+                    </div>
+                </div>
+                
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-danger" onclick="closeProductModal()">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer le produit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let selectedImage = null;
+        
+        // Fonction pour afficher les messages
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        // Gestion des onglets
+        function showTab(tabName) {
+            // Masquer tous les contenus d'onglets
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Désactiver tous les onglets
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Activer l'onglet sélectionné
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Charger les données de l'onglet
+            switch(tabName) {
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'orders':
+                    loadOrders();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+            }
+        }
+        
+        // Fonction pour faire défiler vers une section
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+                
+                // Ajouter un effet de surbrillance temporaire
+                section.style.backgroundColor = '#fef3c7';
+                setTimeout(() => {
+                    section.style.backgroundColor = '';
+                }, 2000);
+            }
+        }
+        
+        // Fonction pour gérer les clics sur les cartes de statistiques
+        function handleStatCardClick(cardType) {
+            // Retirer la classe 'clicked' de toutes les cartes
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.classList.remove('clicked');
+            });
+            
+            // Ajouter la classe 'clicked' à la carte cliquée
+            event.currentTarget.classList.add('clicked');
+            
+            // Défiler vers la section correspondante
+            switch(cardType) {
+                case 'products':
+                    showTab('products');
+                    scrollToSection('productList');
+                    showMessage('📦 Affichage des produits', 'success');
+                    break;
+                case 'orders':
+                    showTab('orders');
+                    scrollToSection('orderList');
+                    showMessage('📋 Affichage des commandes', 'success');
+                    break;
+                case 'users':
+                    showTab('users');
+                    scrollToSection('userList');
+                    showMessage('👥 Affichage des utilisateurs', 'success');
+                    break;
+                case 'revenue':
+                    showTab('orders');
+                    scrollToSection('orderList');
+                    showMessage('💰 Affichage des commandes (revenus)', 'success');
+                    break;
+            }
+        }
+        
+        // Charger les statistiques
+        async function loadStats() {
+            try {
+                // Charger les produits depuis la base de données XAMPP
+                const productsResponse = await fetch(`${API_BASE}/public/products`);
+                if (productsResponse.ok) {
+                    const productsData = await productsResponse.json();
+                    document.getElementById('totalProducts').textContent = productsData.count || 0;
+                    console.log('Produits chargés depuis XAMPP:', productsData);
+                } else {
+                    console.error('Erreur API produits:', productsResponse.status);
+                }
+                
+                // Charger les commandes depuis la base de données XAMPP
+                const ordersResponse = await fetch(`${API_BASE}/public/orders`);
+                if (ordersResponse.ok) {
+                    const ordersData = await ordersResponse.json();
+                    document.getElementById('totalOrders').textContent = ordersData.count || 0;
+                    
+                    // Calculer les revenus totaux
+                    const totalRevenue = ordersData.orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+                    document.getElementById('totalRevenue').textContent = totalRevenue.toLocaleString();
+                    console.log('Commandes chargées depuis XAMPP:', ordersData);
+                } else {
+                    console.error('Erreur API commandes:', ordersResponse.status);
+                    document.getElementById('totalOrders').textContent = '0';
+                    document.getElementById('totalRevenue').textContent = '0';
+                }
+                
+                // Charger les utilisateurs depuis la base de données XAMPP
+                const usersResponse = await fetch(`${API_BASE}/public/users`);
+                if (usersResponse.ok) {
+                    const usersData = await usersResponse.json();
+                    document.getElementById('totalUsers').textContent = usersData.count || 0;
+                    console.log('Utilisateurs chargés depuis XAMPP:', usersData);
+                } else {
+                    console.error('Erreur API utilisateurs:', usersResponse.status);
+                    document.getElementById('totalUsers').textContent = '0';
+                }
+            } catch (error) {
+                console.error('Erreur stats:', error);
+                showMessage('Erreur lors du chargement des statistiques', 'error');
+            }
+        }
+        
+        // Charger les produits depuis XAMPP
+        async function loadProducts() {
+            try {
+                console.log('Chargement des produits depuis:', `${API_BASE}/public/products`);
+                const response = await fetch(`${API_BASE}/public/products`);
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status} - ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Données produits reçues de XAMPP:', data);
+                
+                if (data.products && Array.isArray(data.products)) {
+                    displayProducts(data.products);
+                    showMessage(`✅ ${data.products.length} produits chargés depuis la base de données XAMPP`);
+                } else {
+                    throw new Error('Format de données produits invalide');
+                }
+            } catch (error) {
+                console.error('Erreur chargement produits:', error);
+                document.getElementById('productList').innerHTML = 
+                    `<div class="error">❌ Erreur lors du chargement des produits depuis XAMPP: ${error.message}</div>`;
+                showMessage('Erreur lors du chargement des produits', 'error');
+            }
+        }
+        
+        // Afficher les produits de XAMPP
+        function displayProducts(products) {
+            const productList = document.getElementById('productList');
+            
+            if (products.length === 0) {
+                productList.innerHTML = '<div class="loading">Aucun produit trouvé dans la base de données</div>';
+                return;
+            }
+            
+            productList.innerHTML = products.map(product => `
+                <div class="data-card">
+                    <div class="data-info">
+                        <h3>${product.name || 'Nom non défini'}</h3>
+                        <div class="data-details">${product.description || 'Aucune description'}</div>
+                        <div class="data-details">Catégorie: ${product.category || 'Non définie'}</div>
+                        <div class="product-price">Prix: ${product.price ? product.price.toLocaleString() : 0} FCFA</div>
+                        <div class="product-stock">Stock: ${product.stockQuantity || 0} unités</div>
+                        <div class="data-details">ID: ${product.id} | Créé: ${product.createdAt ? new Date(product.createdAt).toLocaleDateString() : 'Date inconnue'}</div>
+                    </div>
+                    <div class="data-actions">
+                        <button class="btn btn-primary" onclick="viewProduct(${product.id})">
+                            👁️ Voir
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteProduct(${product.id}, '${product.name || 'Produit'}')">
+                            🗑️ Supprimer
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Charger les commandes depuis XAMPP
+        async function loadOrders() {
+            try {
+                console.log('Chargement des commandes depuis:', `${API_BASE}/public/orders`);
+                const response = await fetch(`${API_BASE}/public/orders`);
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status} - ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Données commandes reçues de XAMPP:', data);
+                
+                if (data.orders && Array.isArray(data.orders)) {
+                    displayOrders(data.orders);
+                    showMessage(`✅ ${data.orders.length} commandes chargées depuis la base de données XAMPP`);
+                } else {
+                    throw new Error('Format de données commandes invalide');
+                }
+            } catch (error) {
+                console.error('Erreur chargement commandes:', error);
+                document.getElementById('orderList').innerHTML = 
+                    `<div class="error">❌ Erreur lors du chargement des commandes depuis XAMPP: ${error.message}</div>`;
+                showMessage('Erreur lors du chargement des commandes', 'error');
+            }
+        }
+        
+        // Afficher les commandes de XAMPP
+        function displayOrders(orders) {
+            const orderList = document.getElementById('orderList');
+            
+            if (orders.length === 0) {
+                orderList.innerHTML = '<div class="loading">Aucune commande trouvée dans la base de données</div>';
+                return;
+            }
+            
+            orderList.innerHTML = orders.map(order => `
+                <div class="data-card">
+                    <div class="data-info">
+                        <h3>Commande #${order.id || 'ID inconnu'}</h3>
+                        <div class="data-details">Montant: <span class="order-amount">${order.totalAmount ? order.totalAmount.toLocaleString() : 0} FCFA</span></div>
+                        <div class="data-details">Quantité: <span class="order-quantity">${order.quantity || 0} unités</span></div>
+                        <div class="data-details">Notes: ${order.notes || 'Aucune note'}</div>
+                        <div class="data-details">Date: ${order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'Date inconnue'}</div>
+                    </div>
+                    <div class="data-actions">
+                        <button class="btn btn-primary" onclick="viewOrder(${order.id})">
+                            👁️ Voir
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteOrder(${order.id})">
+                            🗑️ Supprimer
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Charger les utilisateurs depuis XAMPP
+        async function loadUsers() {
+            try {
+                console.log('Chargement des utilisateurs depuis:', `${API_BASE}/public/users`);
+                const response = await fetch(`${API_BASE}/public/users`);
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status} - ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Données utilisateurs reçues de XAMPP:', data);
+                
+                if (data.users && Array.isArray(data.users)) {
+                    displayUsers(data.users);
+                    showMessage(`✅ ${data.users.length} utilisateurs chargés depuis la base de données XAMPP`);
+                } else {
+                    throw new Error('Format de données utilisateurs invalide');
+                }
+            } catch (error) {
+                console.error('Erreur chargement utilisateurs:', error);
+                document.getElementById('userList').innerHTML = 
+                    `<div class="error">❌ Erreur lors du chargement des utilisateurs depuis XAMPP: ${error.message}</div>`;
+                showMessage('Erreur lors du chargement des utilisateurs', 'error');
+            }
+        }
+        
+        // Afficher les utilisateurs de XAMPP
+        function displayUsers(users) {
+            const userList = document.getElementById('userList');
+            
+            if (users.length === 0) {
+                userList.innerHTML = '<div class="loading">Aucun utilisateur trouvé dans la base de données</div>';
+                return;
+            }
+            
+            userList.innerHTML = users.map(user => `
+                <div class="data-card">
+                    <div class="data-info">
+                        <h3>${user.firstName || ''} ${user.lastName || ''}</h3>
+                        <div class="data-details">Email: ${user.email || 'Email non défini'}</div>
+                        <div class="data-details">Téléphone: ${user.telephone || 'Téléphone non défini'}</div>
+                        <div class="data-details">Rôle: ${user.role || 'USER'}</div>
+                        <div class="data-details">Créé: ${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Date inconnue'}</div>
+                    </div>
+                    <div class="data-actions">
+                        <button class="btn btn-primary" onclick="viewUser(${user.id})">
+                            👁️ Voir
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteUser(${user.id}, '${user.firstName || 'Utilisateur'}')">
+                            🗑️ Supprimer
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Modal Produit
+        function showAddProductModal() {
+            document.getElementById('productModal').style.display = 'block';
+            document.getElementById('productForm').reset();
+            selectedImage = null;
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+        
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+            selectedImage = null;
+        }
+        
+        // Gestion de l'upload d'image
+        function handleImageUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                // Vérifier la taille du fichier (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    showMessage('❌ L\'image est trop volumineuse. Taille maximum: 5MB', 'error');
+                    input.value = '';
+                    return;
+                }
+                
+                // Vérifier le type de fichier
+                if (!file.type.startsWith('image/')) {
+                    showMessage('❌ Veuillez sélectionner un fichier image valide', 'error');
+                    input.value = '';
+                    return;
+                }
+                
+                selectedImage = file;
+                
+                // Afficher l'aperçu
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+                
+                showMessage('✅ Image sélectionnée avec succès', 'success');
+            }
+        }
+        
+        // Gestion du formulaire produit
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('productName').value);
+            formData.append('description', document.getElementById('productDescription').value);
+            formData.append('price', document.getElementById('productPrice').value);
+            formData.append('stockQuantity', document.getElementById('productStock').value);
+            formData.append('category', document.getElementById('productCategory').value);
+            formData.append('minQuantity', document.getElementById('productMinQuantity').value);
+            formData.append('active', document.getElementById('productActive').value);
+            
+            if (selectedImage) {
+                formData.append('image', selectedImage);
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/products`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                showMessage(`✅ Produit "${document.getElementById('productName').value}" ajouté avec succès !`);
+                
+                closeProductModal();
+                loadProducts();
+                loadStats();
+                
+            } catch (error) {
+                console.error('Erreur création produit:', error);
+                showMessage(`❌ Erreur lors de la création du produit: ${error.message}`, 'error');
+            }
+        });
+        
+        // Voir un produit
+        function viewProduct(productId) {
+            showMessage(`Affichage du produit ID: ${productId}`, 'success');
+        }
+        
+        // Voir une commande
+        function viewOrder(orderId) {
+            showMessage(`Affichage de la commande ID: ${orderId}`, 'success');
+        }
+        
+        // Voir un utilisateur
+        function viewUser(userId) {
+            showMessage(`Affichage de l'utilisateur ID: ${userId}`, 'success');
+        }
+        
+        // Supprimer un produit
+        async function deleteProduct(productId, productName) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer le produit "${productName}" ?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+                
+                const result = await response.json();
+                showMessage(result.message || 'Produit supprimé avec succès');
+                loadProducts();
+                loadStats();
+            } catch (error) {
+                console.error('Erreur suppression produit:', error);
+                showMessage('Erreur lors de la suppression du produit', 'error');
+            }
+        }
+        
+        // Supprimer une commande
+        async function deleteOrder(orderId) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer la commande #${orderId} ?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/orders/${orderId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+                
+                const result = await response.json();
+                showMessage(result.message || 'Commande supprimée avec succès');
+                loadOrders();
+                loadStats();
+            } catch (error) {
+                console.error('Erreur suppression commande:', error);
+                showMessage('Erreur lors de la suppression de la commande', 'error');
+            }
+        }
+        
+        // Supprimer un utilisateur
+        async function deleteUser(userId, userName) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+                
+                const result = await response.json();
+                showMessage(result.message || 'Utilisateur supprimé avec succès');
+                loadOrders();
+                loadStats();
+            } catch (error) {
+                console.error('Erreur suppression utilisateur:', error);
+                showMessage('Erreur lors de la suppression de l\'utilisateur', 'error');
+            }
+        }
+        
+        // Fermer le modal en cliquant à l'extérieur
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target === modal) {
+                closeProductModal();
+            }
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Interface d\'administration initialisée');
+            loadStats();
+            loadProducts();
+        });
+    </script>
+</body>
+</html>

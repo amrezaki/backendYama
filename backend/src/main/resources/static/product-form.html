@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Add Product</title>
+	<style>
+		body { font-family: Arial, sans-serif; margin: 0; padding: 24px; background: #f7f7f8; }
+		.container { max-width: 720px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+		h1 { margin: 0 0 16px; font-size: 22px; }
+		label { display: block; font-weight: 600; margin: 12px 0 6px; }
+		input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; }
+		textarea { resize: vertical; min-height: 100px; }
+		.small { color: #57606a; font-size: 12px; }
+		.row { display: flex; gap: 12px; }
+		.row > div { flex: 1; }
+		button { margin-top: 18px; background: #0969da; color: #fff; border: 0; border-radius: 6px; padding: 10px 14px; font-size: 14px; cursor: pointer; }
+		button:disabled { background: #9bbcf0; cursor: not-allowed; }
+		.alert { margin-top: 16px; padding: 12px; border-radius: 6px; font-size: 14px; display: none; }
+		.alert.success { background: #dafbe1; color: #1a7f37; border: 1px solid #a7e3b5; }
+		.alert.error { background: #ffebe9; color: #cf222e; border: 1px solid #ffcdc7; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Add Product</h1>
+		<p class="small">Enter product information below. Image should be a public URL. You must paste a valid JWT token to authorize the request.</p>
+
+		<label for="token">JWT Token</label>
+		<input type="text" id="token" placeholder="Paste your Bearer token here" />
+		<p class="small">Get this from the login/register response. It should start with eyJ...</p>
+
+		<label for="name">Product Name</label>
+		<input type="text" id="name" placeholder="e.g., Wireless Mouse" />
+
+		<label for="imageFile">Product Image</label>
+		<input type="file" id="imageFile" accept="image/*" />
+		<p class="small">Upload a product image (max 5MB). It will be served from /uploads/.</p>
+
+		<label for="description">Description</label>
+		<textarea id="description" placeholder="Brief description..."></textarea>
+
+		<div class="row">
+			<div>
+				<label for="price">Price</label>
+				<input type="text" id="price" value="1.00" />
+				<p class="small">Must be a positive number. Default is 1.00.</p>
+			</div>
+			<div>
+				<label for="stock">Stock Quantity</label>
+				<input type="text" id="stock" value="1" />
+				<p class="small">Must be a positive integer. Default is 1.</p>
+			</div>
+		</div>
+
+		<label for="category">Category (optional)</label>
+		<input type="text" id="category" placeholder="e.g., Electronics" />
+
+		<button id="submitBtn">Create Product</button>
+		<div id="alert" class="alert"></div>
+	</div>
+
+	<script>
+		const apiBase = window.location.origin;
+		const btn = document.getElementById('submitBtn');
+		const alertBox = document.getElementById('alert');
+
+		function showAlert(message, isError = false) {
+			alertBox.textContent = message;
+			alertBox.className = 'alert ' + (isError ? 'error' : 'success');
+			alertBox.style.display = 'block';
+		}
+
+		btn.addEventListener('click', async () => {
+			alertBox.style.display = 'none';
+			btn.disabled = true;
+
+			const token = document.getElementById('token').value.trim();
+			const name = document.getElementById('name').value.trim();
+			const imageFile = document.getElementById('imageFile').files[0];
+			const description = document.getElementById('description').value.trim();
+			const priceStr = document.getElementById('price').value.trim();
+			const stockStr = document.getElementById('stock').value.trim();
+			const category = document.getElementById('category').value.trim();
+
+			if (!token) { showAlert('Token is required.', true); btn.disabled = false; return; }
+			if (!name) { showAlert('Product name is required.', true); btn.disabled = false; return; }
+
+			const price = Number(priceStr);
+			const stockQuantity = Number(stockStr);
+			if (!Number.isFinite(price) || price <= 0) { showAlert('Price must be a positive number.', true); btn.disabled = false; return; }
+			if (!Number.isInteger(stockQuantity) || stockQuantity <= 0) { showAlert('Stock quantity must be a positive integer.', true); btn.disabled = false; return; }
+
+			try {
+				if (!imageFile) { showAlert('Image file is required.', true); btn.disabled = false; return; }
+				const form = new FormData();
+				form.append('name', name);
+				form.append('description', description);
+				form.append('price', price);
+				form.append('stockQuantity', stockQuantity);
+				if (category) form.append('category', category);
+				form.append('image', imageFile);
+
+				const res = await fetch(`${apiBase}/api/products/upload`, {
+					method: 'POST',
+					headers: {
+						'Authorization': `Bearer ${token}`
+					},
+					body: form
+				});
+
+				if (!res.ok) {
+					const text = await res.text();
+					throw new Error(text || `Request failed with status ${res.status}`);
+				}
+
+				const data = await res.json();
+				showAlert('Product created successfully (ID: ' + data.id + ').');
+			} catch (err) {
+				showAlert(err.message || 'Une erreur s\'est produite.', true);
+			} finally {
+				btn.disabled = false;
+			}
+		});
+	</script>
+</body>
+</html>

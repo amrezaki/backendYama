@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yama - Backend API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        h1 {
+            color: #7c3aed;
+            margin-bottom: 16px;
+            font-size: 32px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #7c3aed;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin: 8px;
+        }
+        
+        .btn:hover {
+            background: #6d28d9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .status {
+            margin-top: 24px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .status.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 2px solid #bbf7d0;
+        }
+        
+        .status.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 2px solid #fecaca;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🏔️</div>
+        <h1>Yama Backend API</h1>
+        <p>Serveur Spring Boot pour l'application Yama</p>
+        
+        <div>
+            <a href="/admin-dashboard.html" class="btn">🏛️ Administration Yama - MySQL</a>
+            <a href="/api/auth/test" class="btn btn-secondary">🔧 Test API</a>
+            <a href="/api/database/test" class="btn btn-secondary">🗄️ Test MySQL</a>
+            <a href="/api/database/status" class="btn btn-secondary">📊 Status DB</a>
+            <a href="http://localhost/phpmyadmin" class="btn btn-secondary" target="_blank">🌐 phpMyAdmin</a>
+        </div>
+        
+        <div id="status" class="status success">
+            ✅ Serveur opérationnel sur le port 8080
+        </div>
+    </div>
+
+    <script>
+        // Test de l'API
+        fetch('/api/auth/test')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('status').innerHTML = 
+                    `✅ Serveur opérationnel - ${data.message}`;
+            })
+            .catch(error => {
+                document.getElementById('status').innerHTML = 
+                    `❌ Erreur de connexion à l'API`;
+                document.getElementById('status').className = 'status error';
+            });
+    </script>
+</body>
+</html>
